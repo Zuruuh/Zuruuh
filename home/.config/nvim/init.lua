@@ -413,7 +413,7 @@ require('lazy').setup({
           html = { 'prettier', lsp_format = 'fallback' },
           css = { 'biome' },
           json = { 'biome', lsp_format = 'fallback' },
-          markdown = { 'deno_fmt' },
+          markdown = { 'oxlint' },
           sh = { 'shfmt' },
           toml = { 'taplo' },
           php = { 'mago', 'php_cs_fixer', stop_after_first = true },

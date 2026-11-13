@@ -3,8 +3,8 @@
 
   inputs = {
     # Packages
-    nixos.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-25.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-previous.url = "github:nixos/nixpkgs/nixos-25.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
 
     # Helpers
@@ -14,37 +14,34 @@
 
     # WSL
     nixos-wsl.url = "github:nix-community/NixOS-WSL";
-    nixos-wsl.inputs.nixpkgs.follows = "nixos";
+    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
     nixos-wsl.inputs.flake-compat.follows = "flake-compat";
 
     # MacOS
     nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
-    nix-darwin.inputs.nixpkgs.follows = "nixos";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     mac-app-util.url = "github:hraban/mac-app-util";
-    mac-app-util.inputs.nixpkgs.follows = "nixpkgs-stable";
+    mac-app-util.inputs.nixpkgs.follows = "nixpkgs";
     mac-app-util.inputs.flake-utils.follows = "flake-utils";
     mac-app-util.inputs.flake-compat.follows = "flake-compat";
   };
 
-  outputs = inputs@{ self, nixos, nixos-wsl, nix-darwin, mac-app-util, ... }:
+  outputs = inputs@{ self, nixpkgs, nixos-wsl, nix-darwin, mac-app-util, ... }:
     let
       root-overlay = final: prev:
-        let
-          system = prev.stdenv.hostPlatform.system;
-        in
-        {
+        let system = prev.stdenv.hostPlatform.system; in {
           unstable = import inputs.nixpkgs-unstable {
             inherit system;
             config.allowUnfree = true;
           };
-          stable = import inputs.nixpkgs-stable {
+          previous = import inputs.nixpkgs-previous {
             inherit system;
           };
         };
       global-nodejs = (final: prev:
         let
-          nodejs = final.nodejs_24;
+          nodejs = final.nodejs_26;
         in
         {
           inherit nodejs;
@@ -58,7 +55,7 @@
     in
     {
       # sudo nixos-rebuild switch --flake ~/.dotfiles/#wsl
-      nixosConfigurations.wsl = nixos.lib.nixosSystem rec {
+      nixosConfigurations.wsl = nixpkgs.lib.nixosSystem rec {
         system = "x86_64-linux";
         specialArgs = {
           inherit inputs;
@@ -67,7 +64,7 @@
 
         modules = [
           {
-            nixpkgs.pkgs = import nixos {
+            nixpkgs.pkgs = import nixpkgs {
               inherit system overlays;
               config.allowUnfree = true;
             };
@@ -81,7 +78,7 @@
       darwinConfigurations =
         let
           system = "aarch64-darwin";
-          pkgs = import nixos {
+          pkgs = import nixpkgs {
             inherit system overlays;
             config.allowUnfree = true;
           };

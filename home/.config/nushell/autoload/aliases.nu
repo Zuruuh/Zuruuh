@@ -75,7 +75,7 @@ export def --env "proxyman-cli use" [] {
     flatten |
     each {|protocol|
         let proxy = $"($protocol)_proxy";
-        [($proxy) ($proxy | str upcase)]
+        [($proxy) ($proxy | str uppercase)]
     } |
     flatten |
     each {|var| [$var 'http://localhost:9090']} |
@@ -90,7 +90,7 @@ export def "jj slug" [ --create(-c) ] {
         | each {str trim}
         | where {$in != '' }
         | first
-        | str downcase
+        | str lowercase
         | str replace --all --regex '[^a-z0-9]+' '-'
         | str replace --all --regex '(^-+|-+$)' ''
         | str replace --all --regex '-+' '-'

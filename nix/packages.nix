@@ -35,8 +35,8 @@ let
     ];
     javascript = [
       unstable.bun
-      unstable.deno
-      nodejs_24
+      nodejs_26
+      oxfmt
       unstable.typescript-language-server
       unstable.svelte-language-server
       unstable.astro-language-server
@@ -51,7 +51,6 @@ let
       glab
       git
       git-lfs
-      delta
       difftastic
       gnupg
       unstable.jujutsu
@@ -119,6 +118,7 @@ let
       brotli
       unzip
       zip
+      ouch
     ];
     search = [
       amber
@@ -160,8 +160,7 @@ let
     ];
     shell = [
       unstable.zoxide
-      # (unstable.nushell.overrideAttrs { doCheck = false; })
-      nushell
+      unstable.nushell
       fish # For nushell completions
       unstable.starship
       atuin
@@ -170,7 +169,7 @@ let
     dev = [
       unstable.neovim
       unstable.tree-sitter
-      stable.zellij
+      previous.zellij
       just
       ngrok
       oha
@@ -204,7 +203,7 @@ in
         type = "github";
         owner = "NixOS";
         repo = "nixpkgs";
-        ref = inputs.nixos.rev;
+        ref = inputs.nixpkgs.rev;
       };
     in
     {

@@ -20,16 +20,17 @@ $env.config.completions = {
 if $nu.os-info.family == 'unix' {
     $env.config.completions.external = {
         enable: true
-        completer: {|spans|
-            fish --command $'complete "--do-complete=($spans | str join " ")"'
+        completer: {|place|
+            fish --command $"complete '--do-complete=($place.command | str replace --all "'" "\\'" | str join ' ')'"
             | from tsv --flexible --noheaders --no-infer
             | rename value description
-            | update value {
-                if ($in | str contains ' ') and ($in | path exists) {
-                    $'"($in | str replace "\"" "\\\"" )"'
-                } else {
-                    $in
-                }
+            | update value {|row|
+              let value = $row.value
+              let need_quote = ['\' ',' '[' ']' '(' ')' ' ' '\t' "'" '"' "`"] | any {$in in $value}
+              if ($need_quote and ($value | path exists)) {
+                let expanded_path = if ($value starts-with '~') {$value | path expand --no-symlink} else {$value}
+                $'"($expanded_path | str replace --all "\"" "\\\"")"'
+              } else {$value}
             }
         }
     }
@@ -61,47 +62,41 @@ $env.config.hooks.pre_prompt = [{ ||
     }
 }]
 
-$env.config.menus = [
-    {
-        name: ide_completion_menu
-        only_buffer_difference: false
-        marker: "> "
-        type: {
-            layout: ide
-            min_completion_width: 0,
-            max_completion_width: 50,
-            max_completion_height: 15, # will be limited by the available lines in the terminal
-            padding: 0,
-            border: true,
-            cursor_offset: 0,
-            description_mode: "prefer_right"
-            min_description_width: 0
-            max_description_width: 50
-            max_description_height: 10
-            description_offset: 1
-        }
-        style: {
-            text: green
-            selected_text: green_reverse
-            description_text: yellow
-        }
-    }
-]
+# $env.config.menus ++= [{
+#     name: _ide_completion_menu
+#     only_buffer_difference: false
+#     marker: "> "
+#     type: {
+#         layout: ide
+#         min_completion_width: 0,
+#         max_completion_width: 50,
+#         max_completion_height: 15, # will be limited by the available lines in the terminal
+#         padding: 0,
+#         border: true,
+#         cursor_offset: 0,
+#         description_mode: "prefer_right"
+#         min_description_width: 0
+#         max_description_width: 50
+#         max_description_height: 10
+#         description_offset: 1
+#     }
+#     style: {
+#         text: green
+#         selected_text: green_reverse
+#         description_text: yellow
+#     }
+# }]
 
-$env.config.keybindings = $env.config.keybindings |
-    default [] |
-    append {
-        name: ide_completion_menu
-        modifier: none
-        keycode: tab
-        mode: [emacs vi_normal vi_insert]
-        event: {
-            until: [
-                { send: menu name: ide_completion_menu }
-                { send: menunext }
-                { edit: complete }
-            ]
-        }
-    }
-
-source ~/.config/nushell/plugins.nu
+# $env.config.keybindings ++= [{
+#     name: _ide_completion_menu
+#     modifier: none
+#     keycode: tab
+#     mode: [emacs vi_normal vi_insert]
+#     event: {
+#         until: [
+#             { send: menu name: ide_completion_menu }
+#             { send: menunext }
+#             { edit: complete }
+#         ]
+#     }
+# }]
