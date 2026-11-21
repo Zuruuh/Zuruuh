@@ -23,6 +23,20 @@
       "oauth": {
         "clientId": "http://127.0.0.1:19876"
       }
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "browse",
+          "mcp"
+        ],
+        "cwd": "~",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
     }
   },
   "permission": {

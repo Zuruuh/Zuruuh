@@ -13,9 +13,10 @@ if $nu.os-info.name == 'windows' {
     path add 'D:\Bin'
     path add $"($env.HOME)\\AppData\\bin"
     path add $"($env.HOME)\\scoop\\apps\\perl\\current\\perl\\bin"
+    path add $"($env.HOME)\\scoop\\apps\\starship\\current"
     $env.XDG_DATA_HOME = $env.APPDATA
     $env.XDG_STATE_HOME = $env.LOCALAPPDATA
-    $env.PWSH = (which pwsh | get path.0)
+    $env.PWSH = "C:\\Users\\zuruh\\scoop\\shims\\pwsh.exe"
 
     # # android
     # $env.ANDROID_HOME = 'D:\\Android'

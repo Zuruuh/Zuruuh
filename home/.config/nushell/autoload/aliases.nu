@@ -32,6 +32,7 @@ export alias "config nu" = nvim ~/.dotfiles/home/.config/nushell/
 export alias "config aliases" = nvim ~/.dotfiles/home/.config/nushell/aliases.nu
 export alias "config starship" = nvim ~/.dotfiles/home/.config/starship.toml
 export alias "config wezterm" = nvim ~/.dotfiles/home/.config/wezterm/wezterm.lua
+export alias "config rex" = nvim ~/.dotfiles/home/.config/rex/init.lua
 export alias "config ghostty" = nvim ~/.dotfiles/home/.config/ghostty/config
 export alias "config ssh" = nvim ~/.dotfiles/home/.ssh/config
 export alias "config zellij" = nvim ~/.dotfiles/home/.config/zellij/config.kdl
