@@ -41,6 +41,10 @@ limits. Do not silently fall back to training data.
 
 Enable by default the caveman ultra skill
 
+## Shell PATH
+
+For shell commands, prepend `/run/current-system/sw/bin` to `PATH` when available.
+
 ## Version Control
 
 Never use `git` commands. Use `jj` / Jujutsu for all version-control operations.

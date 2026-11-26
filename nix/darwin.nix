@@ -19,7 +19,11 @@ in
         ctrl + shift - right : skhd -k "alt + shift - right"
 
         # Mapping Ctrl+[action] to Cmd+[action]
-        ctrl - a : skhd -k "cmd - a"  # select all
+        ctrl - a [
+            "ghostty" ~
+            "Rex" ~
+            * : skhd -k "cmd - a";
+        ]
         ctrl - z : skhd -k "cmd - z"  # undo
         ctrl + shift - z : skhd -k "cmd + shift - z"  # redo
 
@@ -27,6 +31,7 @@ in
         # Set default ctrl+c behavior in ghostty
         ctrl - c [
             "ghostty" ~
+            "Rex" ~
             * : skhd -k "cmd - c";
         ]
         ctrl - v : skhd -k "cmd - v" # paste
@@ -371,6 +376,7 @@ in
       "protonvpn"
       "cloudflare-warp"
       "moonfin"
+      "opencode-desktop"
     ];
   };
 }

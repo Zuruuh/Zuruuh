@@ -62,6 +62,7 @@ let
       nixd
       nixpkgs-fmt
       nh
+      unstable.tack
     ];
     c = [
       gcc
@@ -169,7 +170,6 @@ let
     dev = [
       unstable.neovim
       unstable.tree-sitter
-      previous.zellij
       just
       ngrok
       oha
