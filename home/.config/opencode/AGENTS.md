@@ -45,6 +45,10 @@ Enable by default the caveman ultra skill
 
 Never use `git` commands. Use `jj` / Jujutsu for all version-control operations.
 
+Never create or describe an empty placeholder commit (for example, `Start next change`).
+After committing work, leave the working copy on that commit; use `jj new` only
+immediately before beginning a real separate change, with a meaningful message.
+
 Examples:
 - status: `jj status`
 - diff: `jj diff`

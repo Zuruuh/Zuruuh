@@ -42,3 +42,4 @@
 /home/.config/agicap-cli/
 /home/.config/opencode/service.json
 /home/.config/nix/nix.conf
+home/.config/pnpm/config.yaml
