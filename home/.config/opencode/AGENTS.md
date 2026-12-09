@@ -49,6 +49,10 @@ Never create or describe an empty placeholder commit (for example, `Start next c
 After committing work, leave the working copy on that commit; use `jj new` only
 immediately before beginning a real separate change, with a meaningful message.
 
+On Windows, scoop-installed binaries (`jj`, etc.) are not on the default PATH:
+prepend scoop's shims to PATH in shell commands (`export PATH="$HOME/scoop/shims:$PATH"`)
+or invoke them via `~/scoop/shims/` directly. Harmless no-op on machines without scoop.
+
 Examples:
 - status: `jj status`
 - diff: `jj diff`
