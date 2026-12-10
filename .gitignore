@@ -44,3 +44,4 @@
 /home/.config/nix/nix.conf
 home/.config/pnpm/config.yaml
 home/.config/browse/settings.json
+home/.config/fish/

@@ -252,15 +252,15 @@ in
       };
     };
 
-    jankyborders = {
-      enable = true;
-      style = "round";
-      width = 10.0;
-      hidpi = true;
-      active_color = "0xFFFFA500";
-      inactive_color = "0xC02C2E34";
-      background_color = "0x302C2E34";
-    };
+    # jankyborders = {
+    #   enable = true;
+    #   style = "round";
+    #   width = 10.0;
+    #   hidpi = true;
+    #   active_color = "0xFFFFA500";
+    #   inactive_color = "0xC02C2E34";
+    #   background_color = "0x302C2E34";
+    # };
   };
 
   launchd.user.agents.aerospace.serviceConfig.Nice = -10;

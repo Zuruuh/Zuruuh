@@ -5,6 +5,9 @@
 -- Both old terminals bound Ctrl+V to paste.
 rex.bind("ctrl+v", "pane.paste")
 rex.bind("ctrl+c", "pane.send_key", { key = "ctrl+c" })
+rex.bind("ctrl+shift+c", "pane.copy")
+rex.unbind("cmd+/")
+rex.bind("ctrl+e", "client.sidebar.toggle")
 
 -- macOS needs no action: Nushell is the login shell, so every new terminal is nu.
 if package.config:sub(1, 1) == "\\" then

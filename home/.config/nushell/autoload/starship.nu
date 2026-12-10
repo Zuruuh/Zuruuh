@@ -4,9 +4,9 @@
 # - script which can be used with `source starship.nu`
 export-env { $env.STARSHIP_SHELL = "nu"; load-env {
     STARSHIP_SESSION_KEY: (random chars -l 16)
-    PROMPT_MULTILINE_INDICATOR: (
+    PROMPT_MULTILINE_INDICATOR: {||
         ^starship prompt --continuation
-    )
+    }
 
     # Does not play well with default character module.
     # TODO: Also Use starship vi mode indicators?
