@@ -9,4 +9,5 @@
   LC_ALL = LANG;
 
   PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
+  TACK_NIX_CONF_TOKENS = "1";
 }

@@ -3,10 +3,10 @@
     "flake-compat": "github:edolstra/flake-compat",
     "flake-utils": "github:numtide/flake-utils",
     "mac-app-util": "github:hraban/mac-app-util",
-    "nix-darwin": "github:nix-darwin/nix-darwin/nix-darwin-26.05",
+    "nix-darwin": "github:nix-darwin/nix-darwin/nix-darwin-26.11",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
     "nixos-wsl": "github:nix-community/NixOS-WSL",
-    "nixpkgs": "github:nixos/nixpkgs/nixos-26.05",
+    "nixpkgs": "github:nixos/nixpkgs/nixos-26.11",
     "nixpkgs-unstable": "github:nixos/nixpkgs/nixpkgs-unstable"
   },
   "flake-compat": {
@@ -44,9 +44,9 @@
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "d31953cf55f9027a56e9be938daf5db8c5655663",
-    "narHash": "sha256-53jIZEWNh96irEXhsMZFoNhLJgGSU3nYl1i4wFQHAsU=",
-    "lastModified": 1792800221,
+    "rev": "b2c7d72ed62420c33b6da2f6c8a973822bcfb566",
+    "narHash": "sha256-1lnRI7RBmGIMBAAMGOdJFRi0aFO0zKooVCDtTQ8RJ1w=",
+    "lastModified": 1796588793,
     "public": true
   },
   "nix-homebrew": {
@@ -71,9 +71,9 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "1a679097240bd2402722c2ee3340320ee9b770c5",
-    "narHash": "sha256-rrW2cA6jM5VYd2NOOsqf+MhcY+SbEPWKqzGN5HQ7pIY=",
-    "lastModified": 1796799557,
+    "rev": "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+    "narHash": "sha256-VOpY2+ZkjM73wWLzA8h/wH6K6oCNd0xkPz/pTEQ4uPE=",
+    "lastModified": 1796759870,
     "public": true
   },
   "nixpkgs-unstable": {

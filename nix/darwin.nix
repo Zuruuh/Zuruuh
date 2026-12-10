@@ -377,6 +377,7 @@ in
       "cloudflare-warp"
       "moonfin"
       "opencode-desktop"
+      "raycast"
     ];
   };
 }
