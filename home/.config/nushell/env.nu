@@ -44,6 +44,7 @@ if $nu.os-info.name in ['linux', 'macos'] {
 if $nu.os-info.name == 'macos' {
     path add '/opt/homebrew/bin'
     path add '/opt/homebrew/sbin'
+    path add '/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS'
     path add $"($env.HOME)/.orbstack/bin"
 }
 
