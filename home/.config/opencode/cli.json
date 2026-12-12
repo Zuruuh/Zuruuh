@@ -20,5 +20,8 @@
     "thinking": "hide"
   },
   "animations": true,
-  "mouse": true
+  "mouse": true,
+  "attention": {
+    "sound": true
+  }
 }
