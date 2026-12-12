@@ -55,6 +55,7 @@ if ($directory.LinkType -or $file.LinkType) {
         Copy-Item -LiteralPath $target -Destination "$target.$(Get-Date -Format yyyyMMddHHmmssfff).bak"
     }
     New-Item -ItemType Directory -Force (Split-Path $target) | Out-Null
+    Copy-Item -LiteralPath (Join-Path (Split-Path $source) 'open-session.py') -Destination (Split-Path $target) -Force
     Set-Content -LiteralPath $target -Value $loader -NoNewline -Encoding utf8
 }
 rex config check $target

@@ -1,0 +1,24 @@
+// OpenCode Quota settings: only the ones you changed. A missing key uses its default.
+// Every setting and its default: https://github.com/slkiser/opencode-quota/blob/main/docs/readme/configuration.md
+// Edit it by hand or ask your agent; OpenCode Quota keeps your comments when it saves.
+{
+  "version": 6,
+  "sidebar": {
+    "hidden": [
+      "opencode",
+      "opencode-go.weekly"
+    ]
+  },
+  "statusLine": {
+    "hidden": [
+      "opencode"
+    ],
+    "window": {
+      "opencode-go": "five_hour",
+      "openai": "five_hour"
+    }
+  },
+  "toast": {
+    "show": false
+  }
+}

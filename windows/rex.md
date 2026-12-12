@@ -26,17 +26,28 @@ Splits, tabs, and new floating shells use this same path. It does not launch Zsh
 or change any shell configuration. If the pane has not reported its directory,
 creation fails rather than silently starting elsewhere.
 
-The command palette also offers **New Nushell Tab** (always in `D:\dev`) and
-**New NixOS (WSL) Tab** (`/home/zuruh`, login Nushell). The WSL action requires
+The command palette also offers **New Nushell Tab** (inherits a reported Windows directory when available) and
+**New NixOS (WSL) Tab** (inherits the source directory, starts Nushell directly). The WSL action requires
 the `NixOS` distribution and `/run/current-system/sw/bin/nu`.
 
 The shared modes are unchanged: Ctrl+P pane, Ctrl+N resize, Ctrl+S scroll,
 Ctrl+T tab, Ctrl+M move, and Ctrl+G lock/unlock. Ctrl+C interrupts the program.
+On Windows, Ctrl+T, then A lists **NixOS (WSL)**, **Windows (Nushell)**,
+**Artoria (zuruh)**, then **Artoria (root)**. Other saved hosts follow.
+Every selection creates a fresh session and selects it. Remote connections may
+take a moment; selection waits for the connection without creating duplicate sessions.
 Ctrl+P, then W creates a floating shell when none exists, hides visible floating
 panes, or restores them without restarting their shells. Ctrl+P, then E floats
 or re-embeds the current pane.
 
 After editing the shared config, run `rex config reload`; no copying is needed.
+**Ctrl+Shift+P → Rebuild artoria** runs `nixos-rebuild switch --flake path:/home/zuruh/vps#artoria`
+via `ssh://artoria-root` in a separate **Rebuild artoria** session. Your current
+tab stays selected; the rebuild output remains available after completion.
+The shared launcher uses Python (`pythonw.exe` on Windows, `python3` on macOS);
+Windows subprocesses use `CREATE_NO_WINDOW`, including the host-list lookup.
+The tab is named **Rebuild artoria - running**,
+then **Rebuild artoria - done** or **Rebuild artoria - failed (exit code)**.
 Check the config and its Windows/macOS mode transitions from the repository root:
 
 ```powershell

@@ -9,40 +9,141 @@ rex.bind("ctrl+shift+c", "pane.copy")
 rex.unbind("cmd+/")
 rex.unbind("ctrl+d") -- Let the shell handle EOF instead of Rex's Windows split shortcut.
 rex.bind("ctrl+e", "client.sidebar.toggle")
+rex.bind("ctrl+shift+p", "client.palette.toggle")
+
+local function exec_quiet(command)
+  -- pythonw has no console streams; return captured output through a temporary file.
+  local output = os.tmpname()
+  local launcher = {
+    package.config:sub(1, 1) == "\\" and "pythonw.exe" or "python3", "-c",
+    [[import json, subprocess, sys
+try:
+    process = subprocess.run(sys.argv[2:], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    result = dict(code=process.returncode, stdout=process.stdout, stderr=process.stderr)
+except OSError as error:
+    result = dict(code=1, stdout="", stderr=str(error))
+with open(sys.argv[1], "w", encoding="utf-8") as file:
+    json.dump(result, file)
+]], output,
+  }
+  for _, arg in ipairs(command) do launcher[#launcher + 1] = arg end
+  local started, err = rex.exec(launcher)
+  local file = assert(io.open(output, "r"))
+  local text = file:read("*a")
+  file:close()
+  os.remove(output)
+  assert(started, err)
+  assert(started.ok, started.stderr ~= "" and started.stderr or "Python launcher failed")
+  local result = assert(rex.json.decode(text))
+  assert(result.code == 0, result.stderr ~= "" and result.stderr or "Command failed (exit " .. result.code .. ")")
+  return result
+end
+
+rex.action{
+  name = "rebuild_artoria",
+  title = "Rebuild artoria",
+  run = function(ctx)
+    local command = {
+      "rex", "-S", "ssh://artoria-root", "new", "Rebuild artoria", "--keep-open",
+      "--window", "Rebuild artoria - running", "--shell", "none", "--", "/bin/sh", "-c", [[
+nixos-rebuild switch --flake path:/home/zuruh/vps#artoria
+status=$?
+if [ "$status" -eq 0 ]; then
+  title="Rebuild artoria - done"
+else
+  title="Rebuild artoria - failed ($status)"
+fi
+rex_cli=$(command -v rex || printf '%s/.local/bin/rex' "$HOME")
+"$rex_cli" window rename "$title"
+exit "$status"
+]],
+    }
+    exec_quiet(command)
+  end,
+}
+
+local wsl_layout
+local function new_tab(ctx, options)
+  local window = assert(rex.session.new_window(options))
+  rex.client.queue("session.select", { session_id = ctx.session_id, window_id = window.window_id })
+  return window
+end
 
 -- macOS needs no action: Nushell is the login shell, so every new terminal is nu.
 if package.config:sub(1, 1) == "\\" then
-  -- alacritty started every shell in D:\dev with nu.
+  local function open_session(ctx, host, command)
+    local launcher = { "pythonw.exe", os.getenv("APPDATA") .. "/rex/open-session.py", ctx.client_id, host or "" }
+    for _, arg in ipairs(command) do launcher[#launcher + 1] = arg end
+    exec_quiet(launcher)
+  end
+
+  local function new_local_session(ctx, options)
+    local command = { "rex", "new", "--json", "--shell", "none" }
+    if options.cwd then
+      command[#command + 1], command[#command + 2] = "--cwd", options.cwd
+    end
+    command[#command + 1] = "--"
+    for _, arg in ipairs(options.command) do command[#command + 1] = arg end
+    open_session(ctx, nil, command)
+    return true
+  end
+
   rex.action{
     name = "new_nu_tab",
     title = "New Nushell Tab",
     run = function(ctx)
-      return rex.session.new_window{
-        layout = rex.layout.block{
-          flavor = "com.superlogical.terminal.shell",
-          options = { shell = "C:\\Users\\zuruh\\.cargo\\bin\\nu.exe", cwd = "D:\\dev" },
-        },
-      }
+      local cwd
+      if not ctx.server then
+        cwd = assert(rex.block.call("com.superlogical.terminal", "pwd", { block_id = ctx.block_id })).pwd
+        if cwd and not (cwd:match("^%a:[/\\]") or cwd:sub(1, 2) == "\\\\") then cwd = nil end
+      end
+      return new_local_session(ctx, {
+        command = { os.getenv("USERPROFILE") .. "\\.cargo\\bin\\nu.exe" }, cwd = cwd,
+      })
     end,
   }
 
-  -- the command wezterm.lua used to start NixOS (WSL)
   rex.action{
     name = "new_wsl_tab",
     title = "New NixOS (WSL) Tab",
     run = function(ctx)
-      return rex.session.new_window{
-        layout = rex.layout.block{
-          flavor = "com.superlogical.terminal.shell",
-          options = {
-            command = {
-              "wsl.exe", "--distribution", "NixOS", "--cd", "/home/zuruh",
-              "--", "/run/current-system/sw/bin/nu", "--login",
-            },
-            shell = "none",
-          },
-        },
+      return new_local_session(ctx, wsl_layout(ctx, true).options)
+    end,
+  }
+
+  rex.action{
+    name = "new_tab_on_host",
+    title = "New Tab on Host",
+    run = function(ctx)
+      local items = {
+        { id = "wsl", title = "NixOS (WSL)" },
+        { id = "windows", title = "Windows (Nushell)" },
       }
+      -- rex.call follows the focused session; this CLI command always uses this device's home.
+      local result = exec_quiet({ "rex", "hosts", "list", "--json" })
+      local hosts = assert(rex.json.decode(result.stdout)).hosts or {}
+      local order = { ["Artoria (zuruh)"] = 1, ["Artoria (root)"] = 2 }
+      table.sort(hosts, function(a, b)
+        local ar, br = order[a.host.label] or 3, order[b.host.label] or 3
+        if ar ~= br then return ar < br end
+        return a.host.label < b.host.label
+      end)
+      for _, entry in ipairs(hosts) do
+        items[#items + 1] = { id = "host:" .. entry.host.label, title = entry.host.label }
+      end
+      local choice = rex.ui.pick{
+        title = "New tab on…",
+        items = items,
+      }
+      if choice == "wsl" then
+        assert(rex.invoke("new_wsl_tab"))
+      elseif choice == "windows" then
+        assert(rex.invoke("new_nu_tab"))
+      elseif choice then
+        local host = choice:sub(6)
+        open_session(ctx, host, { "rex", "-S", host, "new", "--json" })
+      end
+      rex.client.queue("client.mode.exit_all")
     end,
   }
 end
@@ -50,13 +151,22 @@ end
 -- Keys translated from zellij's config.kdl. zellij's normal mode is Rex with
 -- no mode active; its other modes are the Rex modes below.
 
-local function wsl_layout(ctx)
+wsl_layout = function(ctx, force)
   if package.config:sub(1, 1) ~= "\\" then return end
+  if ctx.server and force then
+    return rex.layout.block{
+      flavor = "com.superlogical.terminal.shell",
+      options = { shell = "none", command = {
+        "wsl.exe", "--distribution", "NixOS", "--exec", "/run/current-system/sw/bin/nu",
+      } },
+    }
+  end
   local process = assert(rex.block.call("com.superlogical.terminal", "process", {
     block_id = ctx.block_id,
   }))
   local child, foreground = process.child or {}, process.foreground or {}
-  if child.name ~= "wsl.exe" and foreground.name ~= "wsl.exe" then return end
+  local in_wsl = child.name == "wsl.exe" or foreground.name == "wsl.exe"
+  if not in_wsl and not force then return end
   local cwd = assert(rex.block.call("com.superlogical.terminal", "pwd", {
     block_id = ctx.block_id,
   })).pwd
@@ -64,14 +174,23 @@ local function wsl_layout(ctx)
     cwd = cwd:match("^file://[^/]*(/.*)$")
     if cwd then cwd = cwd:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end) end
   end
-  assert(cwd and cwd:sub(1, 1) == "/", "The WSL pane has not reported its current directory yet")
+  local command = { "wsl.exe", "--distribution", "NixOS" }
+  if in_wsl then
+    assert(cwd and cwd:sub(1, 1) == "/", "The WSL pane has not reported its current directory yet")
+    command[#command + 1], command[#command + 2] = "--cd", cwd
+  else
+    cwd = cwd or foreground.cwd or child.cwd
+    if cwd then cwd = cwd:gsub("^/(%a:)", "%1") end
+    assert(cwd and (cwd:match("^%a:[/\\]") or cwd:sub(1, 2) == "\\\\"), "The source pane has not reported its Windows directory")
+  end
+  command[#command + 1], command[#command + 2] = "--exec", "/run/current-system/sw/bin/nu"
   -- shortcut: this setup has one configured WSL distro; select per-pane if more are added.
   return rex.layout.block{
     flavor = "com.superlogical.terminal.shell",
     options = {
       shell = "none",
-      command = { "wsl.exe", "--distribution", "NixOS", "--cd", cwd,
-        "--exec", "/run/current-system/sw/bin/nu" },
+      cwd = not in_wsl and cwd or nil,
+      command = command,
     },
   }
 end
@@ -86,7 +205,7 @@ rex.action{
     local layout = wsl_layout(ctx)
     if layout then
       if args.kind == "tab" then
-        assert(rex.session.new_window{ layout = layout })
+        new_tab(ctx, { layout = layout })
       elseif args.kind == "floating" then
         assert(rex.session.new_layer{ layout = layout, bounds = { 0.1, 0.1, 0.8, 0.8 }, focus = true })
       else
@@ -315,7 +434,11 @@ for index = 1, 9 do
   rex.bind("tab/" .. index, "then_normal", { action = "client.tab.goto", args = { index = index } })
 end
 -- Let Rex create and select remote sessions; session IDs are server-local.
-rex.bind("tab/a", "then_normal", { action = "session.new.on_host" })
+if package.config:sub(1, 1) == "\\" then
+  rex.bind("tab/a", "new_tab_on_host")
+else
+  rex.bind("tab/a", "then_normal", { action = "session.new.on_host" })
+end
 
 -- scroll
 rex.bind("scroll/s", "then_normal", {

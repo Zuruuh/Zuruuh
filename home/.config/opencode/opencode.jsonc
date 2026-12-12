@@ -43,5 +43,8 @@
     "bash": {
       "git *": "deny"
     }
-  }
+  },
+  "plugins": [
+    "@slkiser/opencode-quota"
+  ]
 }
