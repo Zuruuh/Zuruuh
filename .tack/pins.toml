@@ -3,6 +3,9 @@
 # nix reads pins.lock.json
 # this file drives tack update
 
+[tack]
+recomposable = true
+
 [all_follow]
 nixpkgs = "nixpkgs"
 flake-compat = "flake-compat"
@@ -17,7 +20,7 @@ flake-compat = { url = "github:edolstra/flake-compat", type = "fetch" }
 flake-utils.url = "github:numtide/flake-utils"
 
 # WSL
-nixos-wsl = { url = "github:nix-community/NixOS-WSL", group = "wsl" }
+nixos-wsl = { url = "github:nix-community/NixOS-WSL/2611.7.3", group = "wsl" }
 
 # Darwin
 nix-darwin = { url = "github:nix-darwin/nix-darwin/nix-darwin-26.11", group = "macos" }

@@ -5,7 +5,7 @@
     "mac-app-util": "github:hraban/mac-app-util",
     "nix-darwin": "github:nix-darwin/nix-darwin/nix-darwin-26.11",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
-    "nixos-wsl": "github:nix-community/NixOS-WSL",
+    "nixos-wsl": "github:nix-community/NixOS-WSL/2611.7.3",
     "nixpkgs": "github:nixos/nixpkgs/nixos-26.11",
     "nixpkgs-unstable": "github:nixos/nixpkgs/nixpkgs-unstable"
   },
@@ -62,9 +62,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "NixOS-WSL",
-    "rev": "c3d52288eab6bdadab14f658c426727278e8176d",
-    "narHash": "sha256-n9qu+l9Jg17z411vKhA66TielQtQVNqksrh4iAwoUYg=",
-    "lastModified": 1796862962,
+    "rev": "bd3c54998610e86ff6531b879fb8d70b6cfda271",
+    "narHash": "sha256-+V15lOCQ1fD8GX5Q8o+tsCjACHNgODwRrydpHY5HMII=",
+    "lastModified": 1796594010,
     "public": true
   },
   "nixpkgs": {
