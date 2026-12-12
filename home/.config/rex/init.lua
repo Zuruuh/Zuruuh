@@ -7,6 +7,7 @@ rex.bind("ctrl+v", "pane.paste")
 rex.bind("ctrl+c", "pane.send_key", { key = "ctrl+c" })
 rex.bind("ctrl+shift+c", "pane.copy")
 rex.unbind("cmd+/")
+rex.unbind("ctrl+d") -- Let the shell handle EOF instead of Rex's Windows split shortcut.
 rex.bind("ctrl+e", "client.sidebar.toggle")
 
 -- macOS needs no action: Nushell is the login shell, so every new terminal is nu.
@@ -49,6 +50,109 @@ end
 -- Keys translated from zellij's config.kdl. zellij's normal mode is Rex with
 -- no mode active; its other modes are the Rex modes below.
 
+local function wsl_layout(ctx)
+  if package.config:sub(1, 1) ~= "\\" then return end
+  local process = assert(rex.block.call("com.superlogical.terminal", "process", {
+    block_id = ctx.block_id,
+  }))
+  local child, foreground = process.child or {}, process.foreground or {}
+  if child.name ~= "wsl.exe" and foreground.name ~= "wsl.exe" then return end
+  local cwd = assert(rex.block.call("com.superlogical.terminal", "pwd", {
+    block_id = ctx.block_id,
+  })).pwd
+  if cwd and cwd:match("^file://") then
+    cwd = cwd:match("^file://[^/]*(/.*)$")
+    if cwd then cwd = cwd:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end) end
+  end
+  assert(cwd and cwd:sub(1, 1) == "/", "The WSL pane has not reported its current directory yet")
+  -- shortcut: this setup has one configured WSL distro; select per-pane if more are added.
+  return rex.layout.block{
+    flavor = "com.superlogical.terminal.shell",
+    options = {
+      shell = "none",
+      command = { "wsl.exe", "--distribution", "NixOS", "--cd", cwd,
+        "--exec", "/run/current-system/sw/bin/nu" },
+    },
+  }
+end
+
+-- Only WSL needs an explicit command: native split otherwise launches its login shell.
+rex.action{
+  name = "new_shell",
+  title = "New Shell",
+  args = { kind = "string", direction = "string?", normal = "boolean?" },
+  run = function(ctx, args)
+    assert(args.kind == "split" or args.kind == "tab" or args.kind == "floating", "Invalid shell placement")
+    local layout = wsl_layout(ctx)
+    if layout then
+      if args.kind == "tab" then
+        assert(rex.session.new_window{ layout = layout })
+      elseif args.kind == "floating" then
+        assert(rex.session.new_layer{ layout = layout, bounds = { 0.1, 0.1, 0.8, 0.8 }, focus = true })
+      else
+        local direction = args.direction or "auto"
+        if direction == "auto" then
+          local size = assert(rex.block.call("com.superlogical.terminal", "size", { block_id = ctx.block_id }))
+          direction = size.columns >= size.rows * 2 and "right" or "down"
+        end
+        assert(direction == "right" or direction == "down", "Invalid shell split direction")
+        assert(rex.session.new_split{
+          anchor_id = ctx.block_id, layout = layout, focus = true,
+          direction = direction == "down" and "vertical" or "horizontal", side = "after",
+        })
+      end
+    elseif args.kind == "split" then
+      if not args.direction or args.direction == "auto" then
+        rex.client.queue("pane.split.auto")
+      else
+        rex.client.queue("pane.split", { direction = args.direction })
+      end
+    else
+      rex.client.queue(args.kind == "tab" and "client.tab.new" or "pane.new_floating")
+    end
+    if args.normal then rex.client.queue("client.mode.exit_all") end
+    return true
+  end,
+}
+
+-- Rex has create/minimize actions, but no create-or-show/hide toggle.
+rex.action{
+  name = "toggle_floating",
+  title = "Toggle Floating Shells",
+  run = function(ctx)
+    local view = assert(rex.session.view{})
+    local window, focused_window
+    for _, candidate in ipairs(view.windows or {}) do
+      if candidate.window_id == view.active_window_id then window = candidate end
+      for _, layer in ipairs(candidate.layers or {}) do
+        for _, block in ipairs(layer.blocks or {}) do
+          if block.block_id == ctx.block_id then focused_window = candidate end
+        end
+      end
+    end
+    window = assert(focused_window or window, "No active Rex tab")
+    local floating, visible = {}, false
+    for _, layer in ipairs(window.layers or {}) do
+      if layer.kind == "floating" then
+        floating[#floating + 1] = layer
+        visible = visible or layer.state ~= "minimized"
+      end
+    end
+    if #floating == 0 then
+      assert(rex.invoke("new_shell", { kind = "floating" }))
+    else
+      for index, layer in ipairs(floating) do
+        assert(rex.session.set_layer_state{
+          layer_id = layer.layer_id,
+          state = visible and "minimized" or "normal",
+          focus = not visible and index == #floating,
+        })
+      end
+    end
+    rex.client.queue("client.mode.exit_all")
+  end,
+}
+
 -- A zellij binding that acts, then returns to normal mode.
 rex.action{
   name  = "then_normal",
@@ -67,6 +171,7 @@ rex.action{
   title = "Switch key mode",
   args  = { name = "string", copy = "boolean?" },
   run   = function(ctx, args)
+    rex.client.queue("pane.copy_mode.exit")
     rex.client.queue("client.mode.exit_all")
     if args.copy then
       rex.client.queue("pane.copy_mode.enter")
@@ -98,7 +203,7 @@ rex.action{
 
 -- shared_except "locked": these keys work in every mode but locked.
 local alt = {
-  { "alt+n", "pane.split", { direction = "auto" } },
+  { "alt+n", "new_shell", { kind = "split", direction = "auto" } },
   { "alt+h", "pane.focus", { direction = "left" } },
   { "alt+left", "pane.focus", { direction = "left" } },
   { "alt+l", "pane.focus", { direction = "right" } },
@@ -176,12 +281,12 @@ rex.bind("pane/j", "pane.focus", { direction = "down", wrap = false })
 rex.bind("pane/down", "pane.focus", { direction = "down", wrap = false })
 rex.bind("pane/k", "pane.focus", { direction = "up", wrap = false })
 rex.bind("pane/up", "pane.focus", { direction = "up", wrap = false })
-rex.bind("pane/n", "then_normal", { action = "pane.split", args = { direction = "auto" } })
-rex.bind("pane/d", "then_normal", { action = "pane.split", args = { direction = "down" } })
-rex.bind("pane/r", "then_normal", { action = "pane.split", args = { direction = "right" } })
+rex.bind("pane/n", "new_shell", { kind = "split", direction = "auto", normal = true })
+rex.bind("pane/d", "new_shell", { kind = "split", direction = "down", normal = true })
+rex.bind("pane/r", "new_shell", { kind = "split", direction = "right", normal = true })
 rex.bind("pane/x", "then_normal", { action = "pane.close" })
 rex.bind("pane/f", "then_normal", { action = "pane.zoom" })
-rex.bind("pane/w", "then_normal", { action = "pane.minimize_all_floating" })
+rex.bind("pane/w", "toggle_floating")
 rex.bind("pane/e", "then_normal", { action = "pane.float" })
 rex.bind("pane/c", "then_normal", { action = "pane.rename" })
 
@@ -203,7 +308,7 @@ end
 for _, key in ipairs({ "l", "right", "down", "j" }) do
   rex.bind("tab/" .. key, "client.tab.next")
 end
-rex.bind("tab/n", "then_normal", { action = "client.tab.new" })
+rex.bind("tab/n", "new_shell", { kind = "tab", normal = true })
 rex.bind("tab/x", "then_normal", { action = "client.tab.close" })
 rex.bind("tab/b", "then_normal", { action = "pane.move_to_new_tab" })
 for index = 1, 9 do

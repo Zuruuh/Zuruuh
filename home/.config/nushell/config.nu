@@ -56,6 +56,7 @@ $env.config.shell_integration = {
 }
 
 $env.config.render_right_prompt_on_last_line = false
+$env.DIRENV_LOG_FORMAT = ""
 $env.config.hooks.pre_prompt = [{ ||
     try {
         direnv export json | from json | default {} | load-env
