@@ -6,7 +6,7 @@
 rex.bind("ctrl+v", "pane.paste")
 rex.bind("ctrl+c", "pane.send_key", { key = "ctrl+c" })
 rex.bind("ctrl+shift+c", "pane.copy")
-rex.unbind("cmd+/")
+if package.config:sub(1, 1) ~= "\\" then rex.unbind("cmd+/") end
 rex.unbind("ctrl+d") -- Let the shell handle EOF instead of Rex's Windows split shortcut.
 rex.bind("ctrl+e", "client.sidebar.toggle")
 rex.bind("ctrl+shift+p", "client.palette.toggle")
