@@ -45,3 +45,5 @@
 home/.config/pnpm/config.yaml
 home/.config/browse/settings.json
 home/.config/fish/
+/home/.config/meld/
+/home/.config/rex/__pycache__

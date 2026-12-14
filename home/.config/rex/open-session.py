@@ -46,6 +46,8 @@ def open_session(client, host, command):
                       "session.expand" if background else "session.select", "--args", selection])
         if not result.returncode:
             return
+        if background and '"Expand Session" isn\'t available here right now' in result.stderr:
+            return
         # Rex connects asynchronously; retry the UI action, never session creation.
         if "on a connected host" not in result.stderr or time.monotonic() >= deadline:
             raise RuntimeError(result.stderr or result.stdout)

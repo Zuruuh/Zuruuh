@@ -7,7 +7,7 @@ rex.bind("ctrl+v", "pane.paste")
 rex.bind("ctrl+c", "pane.send_key", { key = "ctrl+c" })
 rex.bind("ctrl+shift+c", "pane.copy")
 if package.config:sub(1, 1) ~= "\\" then rex.unbind("cmd+/") end
-rex.unbind("ctrl+d") -- Let the shell handle EOF instead of Rex's Windows split shortcut.
+if package.config:sub(1, 1) == "\\" then rex.unbind("ctrl+d") end -- Let the shell handle EOF.
 rex.bind("ctrl+e", "client.sidebar.toggle")
 rex.bind("ctrl+shift+p", "client.palette.toggle")
 
@@ -16,7 +16,9 @@ local function exec_quiet(command)
   local output = os.tmpname()
   local launcher = {
     package.config:sub(1, 1) == "\\" and "pythonw.exe" or "python3", "-c",
-    [[import json, subprocess, sys
+    [[import json, os, subprocess, sys
+if sys.platform == "darwin":
+    os.environ["PATH"] = "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS:" + os.environ.get("PATH", "")
 try:
     process = subprocess.run(sys.argv[2:], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     result = dict(code=process.returncode, stdout=process.stdout, stderr=process.stderr)
@@ -107,16 +109,16 @@ printf '\033[0m'
   user_jj() { sudo -H -u zuruh -- jj --no-pager --color never "$@"; }
   show_commit() {
     printf '\033[1;33m%s\033[0m ' "$1"
-    user_jj log --no-graph -r @ -T 'commit_id.short(12) ++ " " ++ coalesce(description.first_line(), "(no description)") ++ "\n"'
+    user_jj log --no-graph -r "${2:-@}" -T 'commit_id.short(12) ++ " " ++ coalesce(description.first_line(), "(no description)") ++ "\n"'
   }
-  show_commit "Current:" || exit
+  show_commit "Current:" @- || exit
   eligible=$(user_jj log --no-graph -r '(@ & empty() & children(main)) ~ merges()' -T commit_id) || exit
   if [ -n "$eligible" ]; then
     update_log=$(user_jj fetch 2>&1 && user_jj new main 2>&1) || {
       printf '\033[1;31mUpdate failed:\033[0m\n%s\n' "$update_log"
       exit 1
     }
-    show_commit "Updated:" || exit
+    show_commit "Updated:" @- || exit
   fi
   printf '\033[1;36mRebuilding %s…\033[0m\n' "$2"
   set -- switch --flake "path:/home/zuruh/vps#$2"
