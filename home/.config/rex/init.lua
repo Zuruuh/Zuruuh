@@ -8,7 +8,7 @@ rex.bind("ctrl+c", "pane.send_key", { key = "ctrl+c" })
 rex.bind("ctrl+shift+c", "pane.copy")
 if package.config:sub(1, 1) ~= "\\" then rex.unbind("cmd+/") end
 if package.config:sub(1, 1) == "\\" then rex.unbind("ctrl+d") end -- Let the shell handle EOF.
-rex.bind("ctrl+e", "client.sidebar.toggle")
+rex.bind("alt+e", "client.sidebar.toggle")
 rex.bind("ctrl+shift+p", "client.palette.toggle")
 
 local function exec_quiet(command)
